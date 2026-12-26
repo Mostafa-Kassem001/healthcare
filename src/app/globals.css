@@ -1,0 +1,385 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Clinicy design tokens — one source for colour, type, radius, shadow
+   and motion. Components never use literal colours.
+   Brand: Clinicy Brand Book V02. Final direction: the framed photo and
+   gradient panels of the Figma redesign, with the glass emblem, scroll
+   line and two-weight headlines of the December study.
+------------------------------------------------------------------- */
+@theme {
+  /* Brand */
+  --color-mint: #28d98b;
+  --color-jade: #03c595;
+  --color-teal: #009ba1;
+  --color-deep: #026f9a;
+  --color-accent: #007a7e; /* teal, darkened to pass AA on white */
+
+  /* Neutrals */
+  --color-ink: #292929;
+  --color-muted: #5a6864;
+  --color-faint: #76878180;
+  --color-dim: #778782; /* inactive large type, 3.6:1 */
+  --color-line: #dfe9e5;
+  --color-thread: #b4d9cc;
+  --color-page: #fbfdfc;
+  --color-mist: #f0f7f4;
+  --color-tint: #e6f3ee;
+  --color-card: #ffffff;
+
+  /* Type */
+  --font-display: "Rethink Sans Variable", "Rethink Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Alexandria Variable", "Alexandria", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius */
+  --radius-card: 1.25rem; /* 20 */
+  --radius-panel: 2rem; /* 32 */
+  --radius-frame: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); /* 28 → 40, page-wide panels */
+
+  /* Shadow */
+  --shadow-card: 0 1.5rem 3rem -1.75rem rgb(6 62 60 / 0.28);
+  --shadow-float: 0 0.75rem 2rem -1.25rem rgb(6 62 60 / 0.38);
+
+  /* Motion — one entrance curve for everything */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-ripple: ripple 6s linear infinite;
+  --animate-bob: bob 7s ease-in-out infinite;
+  @keyframes ripple {
+    0% {
+      opacity: 0;
+      transform: scale(0.34);
+    }
+    12% {
+      opacity: 0.9;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+  @keyframes bob {
+    50% {
+      translate: 0 -7px;
+    }
+  }
+}
+
+@utility bg-button {
+  background-image: linear-gradient(180deg, #55ecab 0%, var(--color-mint) 100%);
+}
+@utility bg-chip {
+  background-image: linear-gradient(135deg, var(--color-teal) 0%, var(--color-mint) 100%);
+}
+/* Brand gradient: deep → teal → jade. The deep half is held longer so white copy keeps AA contrast. */
+@utility bg-brand {
+  background-image: linear-gradient(98deg, #025e83 0%, #02708a 38%, #008488 64%, #02ad92 88%, var(--color-jade) 100%);
+}
+@utility text-brand {
+  color: transparent;
+  background-image: linear-gradient(100deg, var(--color-deep), #00806f);
+  background-clip: text;
+}
+/* Pale studio behind the glass emblem: brighter in the middle, cooler at the sides */
+@utility bg-studio {
+  background-image:
+    radial-gradient(90% 85% at 78% 30%, #fdfffe 0%, #eef8f4 48%, #dcebe7 84%, #d2e2de 100%);
+}
+@utility container-page {
+  width: 100%;
+  max-width: 105rem; /* 1680 */
+  margin-inline: auto;
+}
+/* Page gutter. Leaves room for the scroll line's rail on both sides. */
+@utility gutter {
+  padding-inline: 1.875rem 1.25rem;
+  @media (min-width: 64rem) {
+    padding-inline: 6rem;
+  }
+}
+/* Outer margin of the page-wide panels */
+@utility frame-gap {
+  padding: 0.5rem 0.5rem 0;
+  @media (min-width: 64rem) {
+    padding: 1rem 1rem 0;
+  }
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* Halftone version of the emblem: dot grid ∩ emblem outline */
+@utility halftone {
+  background: linear-gradient(200deg, #7cf0bb 5%, var(--color-mint) 40%, var(--color-teal) 100%);
+  mask-image: var(--emblem), radial-gradient(circle, #000 34%, transparent 38%);
+  mask-size:
+    100% 100%,
+    3.6% 3.15%;
+  mask-repeat: no-repeat, repeat;
+  mask-composite: intersect;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  :lang(ar) :is(h1, h2, h3, h4) {
+    letter-spacing: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-deep);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-mint);
+    color: var(--color-ink);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Headline: regular first part, bold second part with a mint glow that
+   sweeps in behind it. Reference: rise 0.45em + fade 1.05s, sweep 1.25s,
+   both cubic-bezier(.16, 1, .3, 1).
+------------------------------------------------------------------- */
+.headline {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+}
+.headline strong {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  font-weight: 700;
+}
+.headline strong::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 38% auto -0.22em -0.25em;
+  width: min(100% + 0.6em, 9.5em); /* two-line bold text: glow stays under the words */
+  border-radius: 1em;
+  background: linear-gradient(90deg, rgb(40 217 139 / 0.3), rgb(3 197 149 / 0.34));
+  filter: blur(18px);
+  transform-origin: left;
+}
+.headline.on-dark strong::before {
+  background: rgb(3 197 149 / 0.5);
+}
+
+/* Buttons: 2px lift and a light sheen that crosses once on hover */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    translate 0.5s var(--ease-expo),
+    box-shadow 0.5s var(--ease-expo),
+    color 0.3s;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.55) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-expo);
+}
+.btn-outline::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(180deg, #55ecab, var(--color-mint));
+  transform: translateY(101%);
+  transition: transform 0.55s var(--ease-expo);
+}
+.btn:is(:hover, :focus-visible) {
+  translate: 0 -2px;
+  box-shadow: 0 0.75rem 1.75rem -0.75rem rgb(3 150 115 / 0.55);
+}
+.btn:is(:hover, :focus-visible)::before {
+  transform: translateX(120%);
+}
+.btn-outline:is(:hover, :focus-visible)::after {
+  transform: none;
+}
+.btn-outline:is(:hover, :focus-visible) {
+  color: var(--color-ink);
+}
+.btn-outline:is(:hover, :focus-visible) .knob {
+  background: #fff;
+  color: var(--color-ink);
+}
+
+/* Arrow knob inside the pill buttons: the arrow turns 45° on hover */
+.knob svg {
+  transition: rotate 0.5s var(--ease-expo);
+}
+:is(.btn, .knob-host):is(:hover, :focus-visible) .knob svg,
+.knob-host:has(a:focus-visible) .knob svg {
+  rotate: 45deg;
+}
+
+/* Navigation labels roll up and an identical copy follows from below */
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: top;
+}
+.roll > * {
+  grid-area: 1 / 1;
+  transition: translate 0.55s var(--ease-expo);
+}
+.roll > :last-child,
+:is(a, button):is(:hover, :focus-visible) .roll > :first-child {
+  translate: 0 -105%;
+}
+.roll > :last-child {
+  translate: 0 105%;
+}
+:is(a, button):is(:hover, :focus-visible) .roll > :last-child {
+  translate: none;
+}
+
+/* Light travelling along the wires of the platform diagram */
+.pulse {
+  stroke-dasharray: 0.05 1;
+  stroke-dashoffset: 0.05;
+  animation: pulse 5s linear infinite;
+}
+@keyframes pulse {
+  0% {
+    stroke-dashoffset: 0.05;
+  }
+  45%,
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* ------------------------------------------------------------------
+   States the motion layer animates FROM. They only apply when JS runs
+   and the visitor has not asked for reduced motion; otherwise the page
+   is simply complete.
+------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal],
+  html.js [data-scroll-reveal] {
+    visibility: hidden;
+  }
+  html.js .headline[data-inview] {
+    opacity: 0;
+    translate: 0 0.45em;
+  }
+  html.js .headline[data-inview] strong::before {
+    transform: scaleX(0);
+  }
+  html.js .headline[data-inview="in"] {
+    opacity: 1;
+    translate: none;
+    transition:
+      opacity 1.05s var(--ease-expo),
+      translate 1.05s var(--ease-expo);
+  }
+  html.js .headline[data-inview="in"] strong::before {
+    transform: none;
+    transition: transform 1.25s var(--ease-expo) 0.35s;
+  }
+
+  /* Generic staged children: [data-inview] > … [data-step] with --i */
+  html.js [data-inview] [data-step="pop"] {
+    opacity: 0;
+    scale: 0.6;
+  }
+  html.js [data-inview] [data-step="rise"] {
+    opacity: 0;
+    translate: 0 2rem;
+    scale: 0.95;
+  }
+  html.js [data-inview] [data-step="draw"] {
+    stroke-dashoffset: 1;
+  }
+  html.js [data-inview] [data-step="letter"] {
+    transform: translateY(105%);
+  }
+  html.js [data-inview="in"] [data-step] {
+    opacity: 1;
+    scale: 1;
+    translate: none;
+    transform: none;
+    stroke-dashoffset: 0;
+    transition:
+      opacity 0.9s var(--ease-expo) calc(var(--i, 0) * var(--gap, 70ms)),
+      scale 1s var(--ease-expo) calc(var(--i, 0) * var(--gap, 70ms)),
+      translate 1s var(--ease-expo) calc(var(--i, 0) * var(--gap, 70ms)),
+      transform 1.1s var(--ease-expo) calc(var(--i, 0) * var(--gap, 70ms)),
+      stroke-dashoffset 1.2s var(--ease-expo) calc(var(--i, 0) * var(--gap, 70ms));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn,
+  .btn::before,
+  .btn::after,
+  .knob svg,
+  .roll > * {
+    transition: none;
+  }
+  .pulse {
+    display: none;
+  }
+}
+
+/* Form step / success transition */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Light specks around the glass emblem */
+.speck {
+  animation: speck 12s ease-in-out infinite;
+}
+@keyframes speck {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(14px, -26px, 0) scale(1);
+  }
+}
